@@ -15,7 +15,7 @@ backend:
   # Point at our own Vercel serverless OAuth proxy. The host is empty
   # on purpose so Decap uses the same origin as the /admin/ page is
   # served from (works for both production and preview deploys).
-  base_url: ""
+  base_url: "https://airexpressutah.com"
   auth_endpoint: api/auth
 
 # While developing locally, set local_backend: true and run
