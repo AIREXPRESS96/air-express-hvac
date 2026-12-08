@@ -25,6 +25,7 @@ backend:
 media_folder: "images"
 public_folder: "/images"
 media_library:
+  name: default
   config:
     multiple: true
 
