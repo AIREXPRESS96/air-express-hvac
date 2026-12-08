@@ -24,9 +24,11 @@ backend:
 
 media_folder: "images"
 public_folder: "/images"
+media_library:
+  config:
+    multiple: true
 
-publish_mode: editorial_workflow
-
+publish_mode: simple
 site_url: https://airexpressutah.com
 display_url: https://airexpressutah.com
 logo_url: https://airexpressutah.com/images/air-logo.webp
