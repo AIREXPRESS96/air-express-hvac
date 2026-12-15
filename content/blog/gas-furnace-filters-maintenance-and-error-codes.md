@@ -8,7 +8,7 @@ category: Seasonal Maintenance
 excerpt: "Protect your Utah gas furnace: learn filter change schedules, decode
   blinking error codes, and prevent costly breakdowns with AirExpress
   maintenance tips."
-image: /images/dsc00453.jpg
+image: /images/maintenance-furnace-utah-1200.webp
 draft: false
 ---
 Your gas furnace filter is your best safeguard against overheating, premature blower failure, and costly breakdowns. Most Utah homes using a standard 1-inch filter need a fresh replacement every **30 to 90 days**—and closer to **every 30 days** during heavy winter heating cycles, inversion episodes, or in homes with shedding pets. Pairing regular filter changes with an annual professional tune-up can cut heating costs, extend furnace lifespan, and prevent dangerous safety shutoffs.
