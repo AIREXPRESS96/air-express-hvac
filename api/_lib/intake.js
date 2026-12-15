@@ -74,6 +74,25 @@ export const INTAKE_FORMS = Object.freeze({
       other: "Other",
     }),
   }),
+  careers: Object.freeze({
+    defaultReturnTo: "/careers.html",
+    fallbackService: "General Application",
+    requiredFields: Object.freeze(["name", "email", "phone", "service"]),
+    serviceMap: Object.freeze({
+      "hvac-technician": "HVAC Technician",
+      "hvac-apprentice": "HVAC Apprentice",
+      "service-manager": "Service Manager",
+      "office-dispatch": "Office/Dispatch",
+      "helper-technician": "Helper/Helper Technician",
+      other: "General Application",
+    }),
+    // Job applications are not customer leads: they skip ServiceTitan and are
+    // delivered by email only, so the email is required for success.
+    notification: Object.freeze({
+      toEnvKey: "CAREERS_NOTIFICATION_TO",
+      defaultTo: Object.freeze(["office@airexpresshvac.net"]),
+    }),
+  }),
 });
 
 const RESULT_QUERY_VALUES = Object.freeze({
@@ -192,14 +211,18 @@ function parseMissingFields(formData, requiredFields) {
 }
 
 function buildLeadSummary(submission) {
+  if (submission.formType === "careers") {
+    return `Air Express Job Application - ${submission.service} - ${submission.name}`;
+  }
   return `Air Express Website Lead - ${submission.service}`;
 }
 
 function buildSummaryLines(submission) {
+  const isCareers = submission.formType === "careers";
   const lines = [
-    "Air Express Website Lead",
+    isCareers ? "Air Express Job Application" : "Air Express Website Lead",
     `Form Type: ${submission.formType}`,
-    `Requested Service: ${submission.service}`,
+    isCareers ? `Position: ${submission.service}` : `Requested Service: ${submission.service}`,
     `Source Page: ${submission.sourcePath}`,
     `Submitted At: ${submission.submittedAt}`,
   ];
@@ -221,6 +244,16 @@ function buildSummaryLines(submission) {
   }
   if (submission.formType === "schedule" && submission.preferredTime) {
     lines.push(`Preferred Time: ${submission.preferredTime}`);
+  }
+
+  if (isCareers && submission.experience) {
+    lines.push(`Experience: ${submission.experience}`);
+  }
+  if (isCareers && submission.epaCertification) {
+    lines.push(`EPA Certification: ${submission.epaCertification}`);
+  }
+  if (isCareers && submission.resumeUrl) {
+    lines.push(`Resume Link: ${submission.resumeUrl}`);
   }
 
   lines.push(`Name: ${submission.name}`);
@@ -269,14 +302,24 @@ function parseEmailListEnv(value) {
     .filter(Boolean);
 }
 
-export function inspectIntakeNotificationConfig(env = process.env) {
+function resolveNotificationRecipients(env, formType) {
+  const formNotification = INTAKE_FORMS[formType]?.notification;
+  if (formNotification) {
+    const override = parseEmailListEnv(env?.[formNotification.toEnvKey]);
+    return override.length > 0 ? override : [...formNotification.defaultTo];
+  }
+
+  return parseEmailListEnv(env?.[INTAKE_NOTIFICATION_ENV_KEYS.to]);
+}
+
+export function inspectIntakeNotificationConfig(env = process.env, formType) {
   const resendApiKey = typeof env?.[INTAKE_NOTIFICATION_ENV_KEYS.resendApiKey] === "string"
     ? env[INTAKE_NOTIFICATION_ENV_KEYS.resendApiKey].trim()
     : "";
   const from = typeof env?.[INTAKE_NOTIFICATION_ENV_KEYS.from] === "string"
     ? env[INTAKE_NOTIFICATION_ENV_KEYS.from].trim()
     : "";
-  const to = parseEmailListEnv(env?.[INTAKE_NOTIFICATION_ENV_KEYS.to]);
+  const to = resolveNotificationRecipients(env, formType);
   const missingKeys = [];
 
   if (!resendApiKey) {
@@ -295,14 +338,14 @@ export function inspectIntakeNotificationConfig(env = process.env) {
   });
 }
 
-export function loadIntakeNotificationConfig(env = process.env) {
+export function loadIntakeNotificationConfig(env = process.env, formType) {
   const resendApiKey = typeof env?.[INTAKE_NOTIFICATION_ENV_KEYS.resendApiKey] === "string"
     ? env[INTAKE_NOTIFICATION_ENV_KEYS.resendApiKey].trim()
     : "";
   const from = typeof env?.[INTAKE_NOTIFICATION_ENV_KEYS.from] === "string"
     ? env[INTAKE_NOTIFICATION_ENV_KEYS.from].trim()
     : "";
-  const to = parseEmailListEnv(env?.[INTAKE_NOTIFICATION_ENV_KEYS.to]);
+  const to = resolveNotificationRecipients(env, formType);
 
   if (!resendApiKey || !from || to.length === 0) {
     return null;
@@ -362,6 +405,9 @@ export function normalizeIntakeSubmission(formType, formData, { now = () => new 
   const service = normalizeServiceValue(formType, readStringField(formData, "service"));
   const preferredDate = readStringField(formData, "preferred_date");
   const preferredTime = readStringField(formData, "preferred_time");
+  const experience = readStringField(formData, "experience").slice(0, 120);
+  const epaCertification = readStringField(formData, "epa_certification").slice(0, 120);
+  const resumeUrl = readStringField(formData, "resume_url").slice(0, 500);
 
   return {
     formType,
@@ -375,6 +421,9 @@ export function normalizeIntakeSubmission(formType, formData, { now = () => new 
     service,
     preferredDate,
     preferredTime,
+    experience,
+    epaCertification,
+    resumeUrl,
     attribution: normalizeAttributionFields(formData),
     freeformNotes: normalizeFreeformNotes(formData),
     missingFields,
@@ -414,7 +463,7 @@ export function buildLeadPayload(submission, env = process.env) {
 }
 
 export function buildIntakeNotificationEmailPayload(submission, env = process.env) {
-  const notificationConfig = loadIntakeNotificationConfig(env);
+  const notificationConfig = loadIntakeNotificationConfig(env, submission.formType);
   if (!notificationConfig) {
     return null;
   }
@@ -492,9 +541,9 @@ export async function sendIntakeNotificationEmail(
   submission,
   { env = process.env, fetchImpl = globalThis.fetch } = {}
 ) {
-  const notificationConfig = loadIntakeNotificationConfig(env);
+  const notificationConfig = loadIntakeNotificationConfig(env, submission.formType);
   if (!notificationConfig) {
-    const diagnostics = inspectIntakeNotificationConfig(env);
+    const diagnostics = inspectIntakeNotificationConfig(env, submission.formType);
     return {
       skipped: true,
       reason: "not_configured",
@@ -539,6 +588,7 @@ export function createIntakeHandler({
   submitLead = defaultSubmitLead,
   notifySubmission = sendIntakeNotificationEmail,
   verifyChallenge = verifyTurnstileToken,
+  requireNotification = false,
   now = () => new Date(),
 } = {}) {
   if (!INTAKE_FORMS[formType]) {
@@ -613,18 +663,27 @@ export function createIntakeHandler({
       });
     }
 
+    let notificationDelivered = false;
     try {
       const notificationResult = await notifySubmission(submission);
       if (notificationResult?.skipped) {
         const missingKeys = Array.isArray(notificationResult.missingKeys)
           ? ` missing_keys=${notificationResult.missingKeys.join(",")}`
           : "";
-        console.warn(`[intake:${formType}] Intake notification skipped: ${notificationResult.reason}${missingKeys}`);
+        const log = requireNotification ? console.error : console.warn;
+        log(`[intake:${formType}] Intake notification skipped: ${notificationResult.reason}${missingKeys}`);
       } else {
+        notificationDelivered = true;
         console.info(`[intake:${formType}] Intake notification sent`);
       }
     } catch (error) {
       console.error(`[intake:${formType}] Intake notification failed`, error);
+    }
+
+    if (requireNotification && !notificationDelivered) {
+      return redirectResponse(submission.returnTo || defaultReturnTo, {
+        intake: RESULT_QUERY_VALUES.upstreamError,
+      });
     }
 
     return redirectResponse(submission.returnTo || defaultReturnTo, {

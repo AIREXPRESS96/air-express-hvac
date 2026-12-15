@@ -16,6 +16,15 @@ const INTAKE_MESSAGES = {
     },
 };
 
+const FORM_MESSAGE_OVERRIDES = {
+    careers: {
+        success: {
+            title: "Application received",
+            body: "Thanks for applying to Air Express. We'll review it and reach out soon. Questions? Call (801) 766-8585.",
+        },
+    },
+};
+
 const TURNSTILE_CONFIG_URL = "/api/turnstile/config";
 const TURNSTILE_SCRIPT_URL = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 const TURNSTILE_RESPONSE_FIELD = "cf-turnstile-response";
@@ -369,7 +378,10 @@ function renderStatus(form, intakeState) {
         return;
     }
 
-    const message = INTAKE_MESSAGES[intakeState.intake];
+    const message = {
+        ...INTAKE_MESSAGES[intakeState.intake],
+        ...FORM_MESSAGE_OVERRIDES[form.dataset.intakeForm]?.[intakeState.intake],
+    };
 
     status.hidden = false;
     status.className = `intake-status ${message.className}`;
