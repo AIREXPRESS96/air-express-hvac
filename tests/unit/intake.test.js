@@ -18,6 +18,7 @@ import {
 const CONTACT_MODULE_URL = "../../api/intake/contact.js";
 const ESTIMATE_MODULE_URL = "../../api/intake/estimate.js";
 const SCHEDULE_MODULE_URL = "../../api/intake/schedule.js";
+const CAREERS_MODULE_URL = "../../api/intake/careers.js";
 const TURNSTILE_CONFIG_MODULE_URL = "../../api/turnstile/config.js";
 const VALID_TURNSTILE_TOKEN = "valid-turnstile-token";
 
@@ -758,4 +759,148 @@ test("contact wrapper still succeeds when the notification email provider fails"
     restoreEnv();
     serviceTitanMockState.resendStatus = 202;
   }
+});
+
+function buildCareersEntries(overrides = {}) {
+  return addValidTurnstileToken({
+    name: "Casey Applicant",
+    email: "casey@example.com",
+    phone: "(801) 555-0199",
+    service: "hvac-technician",
+    experience: "3-5 years",
+    epa_certification: "Yes",
+    resume_url: "https://example.com/casey-resume.pdf",
+    message: "Can start in two weeks.",
+    return_to: "/careers.html#apply",
+    source_path: "/careers.html",
+    ...overrides,
+  });
+}
+
+const CAREERS_EMAIL_ENV = {
+  RESEND_API_KEY: "re_123",
+  INTAKE_NOTIFICATION_FROM: "Air Express <alerts@example.com>",
+  INTAKE_NOTIFICATION_TO: "leads@example.com",
+  CAREERS_NOTIFICATION_TO: undefined,
+};
+
+test("careers wrapper exports an edge handler", async () => {
+  const { default: careersHandler, config } = await import(CAREERS_MODULE_URL);
+  assert.equal(typeof careersHandler, "function");
+  assert.deepEqual(config, { runtime: "edge" });
+});
+
+test("careers wrapper emails the office and never creates a ServiceTitan lead", async () => {
+  resetMockState();
+  const restoreEnv = setProcessEnv(buildServiceTitanEnv(CAREERS_EMAIL_ENV));
+
+  try {
+    const { default: careersHandler } = await import(CAREERS_MODULE_URL);
+    const response = await careersHandler(
+      buildRequest("/api/intake/careers", buildFormData(buildCareersEntries()))
+    );
+
+    assert.equal(response.status, 303);
+    assert.equal(response.headers.get("Location"), "/careers.html?intake=success#apply");
+    assert.equal(serviceTitanMockState.turnstileRequests.length, 1);
+    assert.equal(serviceTitanMockState.leadRequests.length, 0);
+    assert.equal(
+      serviceTitanMockState.calls.filter(({ url }) => url.includes("servicetitan")).length,
+      0
+    );
+    assert.equal(serviceTitanMockState.resendRequests.length, 1);
+
+    const email = serviceTitanMockState.resendRequests[0].body;
+    assert.deepEqual(email.to, ["office@airexpresshvac.net"]);
+    assert.deepEqual(email.reply_to, ["casey@example.com"]);
+    assert.equal(email.subject, "Air Express Job Application - HVAC Technician - Casey Applicant");
+    assert.match(email.text, /^Air Express Job Application\n/);
+    assert.match(email.text, /Position: HVAC Technician/);
+    assert.match(email.text, /Experience: 3-5 years/);
+    assert.match(email.text, /EPA Certification: Yes/);
+    assert.match(email.text, /Resume Link: https:\/\/example\.com\/casey-resume\.pdf/);
+    assert.match(email.text, /Message:\nCan start in two weeks\./);
+  } finally {
+    restoreEnv();
+  }
+});
+
+test("careers recipients can be overridden with CAREERS_NOTIFICATION_TO", async () => {
+  resetMockState();
+  const restoreEnv = setProcessEnv(buildServiceTitanEnv({
+    ...CAREERS_EMAIL_ENV,
+    CAREERS_NOTIFICATION_TO: "hiring@example.com, owner@example.com",
+  }));
+
+  try {
+    const { default: careersHandler } = await import(CAREERS_MODULE_URL);
+    await careersHandler(
+      buildRequest("/api/intake/careers", buildFormData(buildCareersEntries()))
+    );
+
+    assert.deepEqual(
+      serviceTitanMockState.resendRequests[0].body.to,
+      ["hiring@example.com", "owner@example.com"]
+    );
+  } finally {
+    restoreEnv();
+  }
+});
+
+test("careers wrapper reports an error when the application email fails", async () => {
+  resetMockState();
+  serviceTitanMockState.resendStatus = 503;
+  const restoreEnv = setProcessEnv(buildServiceTitanEnv(CAREERS_EMAIL_ENV));
+
+  try {
+    const { default: careersHandler } = await import(CAREERS_MODULE_URL);
+    const response = await careersHandler(
+      buildRequest("/api/intake/careers", buildFormData(buildCareersEntries()))
+    );
+
+    assert.equal(response.status, 303);
+    assert.equal(response.headers.get("Location"), "/careers.html?intake=upstream_error#apply");
+    assert.equal(serviceTitanMockState.leadRequests.length, 0);
+  } finally {
+    restoreEnv();
+    serviceTitanMockState.resendStatus = 202;
+  }
+});
+
+test("careers wrapper reports an error when email delivery is not configured", async () => {
+  resetMockState();
+  const restoreEnv = setProcessEnv(buildServiceTitanEnv({
+    ...CAREERS_EMAIL_ENV,
+    RESEND_API_KEY: undefined,
+  }));
+
+  try {
+    const { default: careersHandler } = await import(CAREERS_MODULE_URL);
+    const response = await careersHandler(
+      buildRequest("/api/intake/careers", buildFormData(buildCareersEntries()))
+    );
+
+    assert.equal(response.headers.get("Location"), "/careers.html?intake=upstream_error#apply");
+    assert.equal(serviceTitanMockState.resendRequests.length, 0);
+  } finally {
+    restoreEnv();
+  }
+});
+
+test("careers wrapper flags missing required fields", async () => {
+  resetMockState();
+  const { default: careersHandler } = await import(CAREERS_MODULE_URL);
+  const response = await careersHandler(
+    buildRequest(
+      "/api/intake/careers",
+      buildFormData(buildCareersEntries({ phone: "", service: "" }))
+    )
+  );
+
+  assert.equal(
+    response.headers.get("Location"),
+    "/careers.html?intake=validation_error&fields=phone%2Cservice#apply"
+  );
+  assert.equal(serviceTitanMockState.turnstileRequests.length, 0);
+  assert.equal(serviceTitanMockState.resendRequests.length, 0);
 });

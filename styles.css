@@ -5565,3 +5565,30 @@ footer {
         padding-right: 40px;
     }
 }
+
+/* Careers application form (careers.html#apply) */
+.careers-apply {
+    background: var(--light);
+    padding: 72px 24px;
+    scroll-margin-top: 150px;
+}
+
+.careers-apply-card {
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+@media (max-width: 640px) {
+    .careers-apply {
+        padding: 48px 16px;
+    }
+
+    .careers-apply-card {
+        padding: 32px 22px 28px;
+    }
+
+    .careers-apply-card .contact-form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}
