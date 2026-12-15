@@ -1,7 +1,7 @@
 ---
 title: The Utah Homeowner’s Complete Guide to Gas Furnace Filters, Maintenance,
   and Error Codes
-slug: Gas-Furnace-Filters-Maintenance-and-Error-Codes
+slug: gas-furnace-filters-maintenance-and-error-codes
 date: 2026-11-18
 author: The Air Express Team
 category: Seasonal Maintenance
