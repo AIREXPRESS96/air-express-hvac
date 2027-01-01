@@ -40,7 +40,7 @@ On paper, it's a no-brainer.
 
 ## Is geothermal eligible for tax credits in Utah?
 
-Often, yes. The Department of Energy's [geothermal heat pump guide](https://www.energy.gov/sites/prod/files/guide_to_geothermal_heat_pumps.pdf) describes geothermal as eligible for a federal tax credit, but the real decision still comes down to your house, your land, your utility mix, and your timeline. A credit can make the math better; it does not automatically make geothermal the right system for a standard suburban lot.
+Not for new installs. The federal tax credit for geothermal ended on December 31, 2025. [The IRS says](https://www.irs.gov/newsroom/faqs-for-modification-of-sections-25c-25d-25e-30c-30d-45l-45w-and-179d-under-public-law-119-21-139-stat-72-july-4-2025-commonly-known-as-the-one-big-beautiful-bill-obbb) a system has to be fully installed by that date to qualify, even if you paid for it earlier. If yours was finished in time, ask your tax preparer about claiming it. For anything installed now, the decision comes down to your house, your land, your utility mix, and your timeline.
 
 That is why we compare geothermal against [heat pumps](/heat-pump.html), [HVAC installation](/hvac-installation.html), and dual-fuel options instead of quoting it in a vacuum. The best answer is the one that fits the load calculation and the customer's plan for the home.
 
@@ -53,7 +53,7 @@ Compare that to:
 - Air-source heat pump: $8,000-14,000
 - Dual-fuel (heat pump + furnace): $11,000-18,000
 
-Even with federal tax credits and rebates that can knock $5,000-12,000 off the top, geothermal is typically 2-3x the cost of any other option.
+The federal tax credit that used to take a big bite out of that price is gone, and the utility rebates that remain are small. Geothermal is typically 2-3x the cost of any other option.
 
 The savings on operating costs are real — somewhere in the range of $500-1,200 per year in a typical Utah home compared to a gas furnace. But with a $15,000-25,000 price premium, the payback period is 15-30 years.
 
@@ -136,18 +136,18 @@ If you decide geothermal is right for you (and we've walked you through the math
 **Week 9: Startup and commissioning**
 - Pressure tests, loop flow testing, heat rise/drop measurements, thermostat programming. A full day of commissioning to ensure everything is correct before we leave.
 
-**Total project timeline:** 6-10 weeks from contract signing to fully operational. **Total project cost:** $28,000-50,000 after rebates.
+**Total project timeline:** 6-10 weeks from contract signing to fully operational. **Total project cost:** $28,000-50,000.
 
 ## Rebates and incentives
 
 As of now in Utah:
 
-- **Federal IRA tax credit:** 30% of the total install cost, no cap for geothermal (this is a big deal — on a $40,000 install, you get a $12,000 federal tax credit)
+- **Federal tax credit:** Ended December 31, 2025. New geothermal installs no longer qualify.
 - **Rocky Mountain Power rebates:** Modest, typically $200-500 depending on capacity
 - **Dominion Energy rebates:** Not applicable for geothermal (gas utility)
 - **Utah state incentives:** Occasional, check at the time of your install
 
-The federal tax credit is the largest single factor in making geothermal math work. Without it, most projects don't pencil out. WITH it, new construction and large homes start to make sense.
+The federal tax credit was the largest single factor in making geothermal math work. Without it, most projects don't pencil out. New construction and large homes are still the best candidates, but run the numbers without a federal credit before you decide.
 
 ## Our honest recommendation
 

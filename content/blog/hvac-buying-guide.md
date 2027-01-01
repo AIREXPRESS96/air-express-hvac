@@ -115,7 +115,7 @@ A real HVAC quote should tell you:
 4. **A breakdown of labor vs. equipment** so you understand what you're paying for
 5. **The warranty terms** — both manufacturer (usually 10 years parts, sometimes 12) AND installer (what the installer stands behind, usually 1-2 years on labor)
 6. **What's included and what's extra** — new line set, electrical work, drywall repair, permits, thermostat, duct modifications
-7. **Any rebates or tax credits** you qualify for — federal Inflation Reduction Act credits are still active, Utah state and utility rebates change yearly
+7. **Any rebates** you qualify for. Utah state and utility rebates change yearly. The federal tax credits for home HVAC upgrades [ended December 31, 2025](https://www.irs.gov/newsroom/faqs-for-modification-of-sections-25c-25d-25e-30c-30d-45l-45w-and-179d-under-public-law-119-21-139-stat-72-july-4-2025-commonly-known-as-the-one-big-beautiful-bill-obbb), so a quote for a new system shouldn't count on one
 
 If a quote is missing any of these, ask for a revised quote. If the contractor gets annoyed at the question, find a different contractor.
 

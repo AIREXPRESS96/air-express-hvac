@@ -94,7 +94,7 @@ Combined installs almost always save you 10-15% vs replacing separately because 
 
 **What "typical" includes:** Heat pump condenser, air handler or fan coil, new line set, refrigerant, electrical, thermostat compatible with heat pump operation, permit.
 
-**Rebates can knock $3,000-6,000 off** a heat pump install in 2026, depending on the federal tax credit, Rocky Mountain Power rebates, and state incentives active at the time.
+**Rebates can lower the cost** of a heat pump install, depending on the Rocky Mountain Power rebates and state incentives active at the time. The federal tax credit for heat pumps [ended December 31, 2025](https://www.irs.gov/newsroom/faqs-for-modification-of-sections-25c-25d-25e-30c-30d-45l-45w-and-179d-under-public-law-119-21-139-stat-72-july-4-2025-commonly-known-as-the-one-big-beautiful-bill-obbb), so don't count on it for a new install.
 
 ## Ductless mini-split
 
