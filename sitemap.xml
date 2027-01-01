@@ -675,6 +675,18 @@
 
   <!-- BLOG_POSTS_START -->
   <url>
+    <loc>https://airexpressutah.com/blog/private-equity-utah-hvac-plumbing-takeover.html</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://airexpressutah.com/blog/gas-furnace-filters-maintenance-and-error-codes.html</loc>
+    <lastmod>2026-11-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://airexpressutah.com/blog/thermostat-settings-utah-heat-wave.html</loc>
     <lastmod>2026-06-07</lastmod>
     <changefreq>monthly</changefreq>
